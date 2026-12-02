@@ -48,10 +48,13 @@ if [[ -n "$kolega" ]]; then echo "kolega už běží: $kolega"; exit 0; fi
 # Umístění: pod programátorem, jinak pod nejpravějším panelem; orchestrátor zůstává na celou výšku.
 target="$(find_pane programátor)"
 [[ -z "$target" ]] && target="$(panes | python -c "import sys,json;P=json.load(sys.stdin)['result']['panes'];print(P[-1]['pane_id'])")"
+# Jen orchestrátor v tabu: kolega jde vpravo vedle něj (orchestrátor zůstává na celou výšku), ne pod něj.
+dir=down; ratio=0.7
+[[ "$target" == "${ORCH_PANE:-${HERDR_PANE_ID:-}}" ]] && { dir=right; ratio=0.6; }
 home="${USERPROFILE:-$HOME}"; home="${home//\\//}"
 # Kolega claude čte jen kořeny sezení (~/.claude/projects, ~/.pi/agent/sessions) a startuje v prvním z nich.
 cwd0="D:/01_programovani"; [[ "$agent" == claude ]] && cwd0="$home/.claude/projects"
-kolega="$(herdr pane split --pane "$target" --direction down --ratio 0.7 --cwd "$cwd0" --no-focus \
+kolega="$(herdr pane split --pane "$target" --direction "$dir" --ratio "$ratio" --cwd "$cwd0" --no-focus \
   | python -c "import sys,json;print(json.load(sys.stdin)['result']['pane']['pane_id'])")"
 herdr pane rename "$kolega" "kolega ($agent)" >/dev/null
 
