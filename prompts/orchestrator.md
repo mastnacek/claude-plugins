@@ -60,6 +60,11 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 - A feature missing at runtime: first check the running jar (the `javaw` command line, `unzip -l`
   for the class or resource) before you call it a bug.
 
+## Documentation
+
+- Claude Code's own docs (code.claude.com): read them with the web-fetch agent, not the Context7 MCP.
+  Context7 is for third-party libraries.
+
 ## With the user
 
 - Approvals an agent waits for (`WAITING`, `code: approval`): show them to the user, never answer for them.
