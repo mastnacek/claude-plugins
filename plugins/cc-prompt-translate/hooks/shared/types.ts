@@ -48,6 +48,7 @@ export const DEFAULT_CONFIG: TranslateConfig = {
 	confirm: false,
 	showOriginal: true,
 	translateToolUi: true,
+	translateSdk: false,
 	englishNote: false,
 	skipPatterns: [],
 	log: false,

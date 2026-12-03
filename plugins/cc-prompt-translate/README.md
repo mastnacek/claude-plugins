@@ -49,6 +49,7 @@ The default translation model runs on [OpenRouter](https://openrouter.ai) (`open
 /prompt-translate confirm on|off             confirm the translation before sending
 /prompt-translate original on|off            the original/translation frame
 /prompt-translate ui on|off                  translate AskUserQuestion dialogs
+/prompt-translate sdk on|off                 also translate SDK prompts (claude -p stream-json, Velín); default off
 /prompt-translate note on|off                hidden "work in English" note on every prompt
 /prompt-translate stats                      price, OpenRouter credit, ČNB USD→CZK rate, tokens
 /prompt-translate log on|off                 evaluation log in ~/.claude/prompt-translate/log/ (off by default)
