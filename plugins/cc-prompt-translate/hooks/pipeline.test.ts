@@ -390,8 +390,8 @@ test("pi's key: no home, no key, the prompt goes on untranslated", async ($, on)
 });
 
 /** A session with `skipPatterns` stored and the log on; returns the chat calls made and the log lines written. */
-async function skipSession($: Parameters<TestBody>[0], on: On, skipPatterns: string[]) {
-	mock.store(on, { config: { log: true, skipPatterns } });
+async function skipSession($: Parameters<TestBody>[0], on: On, skipPatterns: string[], extra: Record<string, unknown> = {}) {
+	mock.store(on, { config: { log: true, skipPatterns, ...extra } });
 	engineBottom(on);
 	mock.env(on, { OPENROUTER_API_KEY: "test-key", HOME: "/home/t" });
 	mock.clock(on);
@@ -438,6 +438,24 @@ test("skipPatterns: a non-matching prompt is translated as before", async ($, on
 	expect(submitted.text).toBe(EN_PROMPT);
 	expect(s.calls()).toBe(1);
 	expect(s.lines()[0]).toMatchObject({ kind: "detect", reason: "diacritics", skipped: false });
+});
+
+test("translateSdk off (default): an sdk prompt is sent unchanged, no model call", async ($, on) => {
+	const s = await skipSession($, on, []);
+	const submitted = await $.prompt.submit({ text: CZ_PROMPT, origin: { kind: "sdk" }, wait: false });
+	for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+	expect(submitted.text).toBe(CZ_PROMPT);
+	expect(s.calls()).toBe(0);
+});
+
+test("translateSdk on: an sdk prompt is translated, a composer prompt still is", async ($, on) => {
+	const s = await skipSession($, on, [], { translateSdk: true });
+	const sdk = await $.prompt.submit({ text: CZ_PROMPT, origin: { kind: "sdk" }, wait: false });
+	const composer = await $.prompt.submit({ text: CZ_PROMPT, origin: { kind: "composer" }, wait: false });
+	for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+	expect(sdk.text).toBe(EN_PROMPT);
+	expect(composer.text).toBe(EN_PROMPT);
+	expect(s.calls()).toBe(2);
 });
 
 test("skipPatterns: an invalid regex is ignored, the valid ones still apply", async ($, on) => {

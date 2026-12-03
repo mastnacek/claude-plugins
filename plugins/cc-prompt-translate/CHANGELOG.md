@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.6
+
+### Added
+- `translateSdk` setting (default off, `/prompt-translate sdk on|off`): prompts of origin `sdk` (`claude -p`
+  stream-json, e.g. Velín sessions) are translated too. Off keeps the old behaviour (only composer and bridge).
+
 ## 0.9.5
 
 ### Added

@@ -21,6 +21,8 @@ export type TranslateConfig = {
 	showOriginal: boolean;
 	/** Translate AskUserQuestion dialogs the model opens into the target language. */
 	translateToolUi: boolean;
+	/** Also translate prompts of origin `sdk` (`claude -p`, stream-json: Velín). Off: only composer and bridge. */
+	translateSdk: boolean;
 	/** Add a hidden "work in English" note to every translated prompt (off: CLAUDE.md says it). */
 	englishNote: boolean;
 	/** Regex sources: a prompt (or command arguments) whose trimmed text matches one is never detected or translated. */

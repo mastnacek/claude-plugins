@@ -37,7 +37,8 @@ export function registerPromptToEnglish(on: On): void {
 	on("prompt.submit", async ($, e, next) => {
 		const config = await getConfig($);
 		if (!config.enabled || e.command || e.isMeta) return next(e);
-		if (e.origin.kind !== "composer" && e.origin.kind !== "bridge") return next(e);
+		const kinds: string[] = config.translateSdk ? ["composer", "bridge", "sdk"] : ["composer", "bridge"];
+		if (!kinds.includes(e.origin.kind)) return next(e);
 		if (e.attachments?.some((a) => a.type === "image")) return next(e);
 		const source = e.text;
 		if (!source.trim() || source.trim().startsWith("/")) return next(e);

@@ -10,7 +10,7 @@ Kdyby řez zmizel, plugin prompty přestane překládat, ostatní řezy se neroz
 ## Co dělá
 
 - `prompt.submit` (`register.tsx`) — přeloží prompt (`translate(…, "English", "prompt")`), na přání se zeptá na potvrzení (`confirm`), uloží záznam originálu a předá odpovědi `pending`.
-- Přeskočí slash příkazy, meta zprávy, prompty s obrázkem a vstupy mimo `composer`/`bridge`.
+- Přeskočí slash příkazy, meta zprávy, prompty s obrázkem a vstupy mimo `composer`/`bridge`; s `translateSdk on` (`/prompt-translate sdk on`) projde i `sdk` (`claude -p`, Velín). `command-arguments` zůstává jen na `composer`/`bridge`.
 - `skipPatterns` (`shared/skip.ts`): text, jehož oříznutá podoba odpovídá některému regexu z konfigurace, jde ven tak, jak je — bez detekce a bez překladu (log `reason: "skip_pattern"`); `pending` se nastaví jako u angličtiny. Neplatný regex se přeskočí.
 - Autodetekce (vždy, i s boostem): angličtina nebo kód se nepřekládá ani neboostuje, jen se nastaví `pending`.
 - Prompt začínající `/` přeskočí (řez `command-arguments` tam sám nastaví `pending`).
