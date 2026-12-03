@@ -36,6 +36,10 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 
 ## Start an agent
 
+- **The user approves every brief first.** After `spai add`, show the whole brief in your reply and wait
+  for the user's OK before `velin agent start`. Same for a `velin agent send` that changes the task.
+  Velín then shows the brief in an approval dialog; `code: rejected` carries the user's note: fix the
+  record, show it again, resend.
 - Always `velin agent start <name> --role <r> --cwd <repo root> --worktree <task> --message "Read SPAI-NNN
   @<repo> (spai show SPAI-NNN --project <repo> --json) and carry it out fully now."`
 - Check `cwd` in the reply before you go on.
