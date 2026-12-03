@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.7
+
+### Fixed
+- A prompt with an attached image was skipped whole; now its text is translated like any other and the
+  image passes unchanged. The answer is translated back as usual.
+
 ## 0.9.6
 
 ### Added

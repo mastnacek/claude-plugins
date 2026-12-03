@@ -2,7 +2,7 @@
 // leaves as English with the hidden note, the final answer is translated back
 // and drawn in place of the English, and the original prompt is drawn above.
 
-import type { TestBody } from "claude-code/testing";
+import type { Engine, TestBody } from "claude-code/testing";
 import { expect, mock, test } from "claude-code/testing";
 
 const CZ_PROMPT = "oprav prosím chybu v src/app.ts, nefunguje přihlášení";
@@ -466,4 +466,49 @@ test("skipPatterns: an invalid regex is ignored, the valid ones still apply", as
 	for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
 	expect(skipped.text).toBe(NOTICE);
 	expect(s.calls()).toBe(1);
+});
+
+// Prompts with an attached image: the text is translated, the attachments reach the bottom unchanged.
+async function submitWithImage(on: On, $: Engine, text: string) {
+	mock.store(on);
+	mock.env(on, { OPENROUTER_API_KEY: "test-key" });
+	let seen: unknown;
+	on("prompt.submit", (_$, e) => {
+		seen = e.attachments;
+		return { text: e.text, context: e.context };
+	});
+	on("turn.complete", (_$, e) => ({ text: e.answer }));
+	on("ui.log", () => ({ value: undefined }));
+	on("ui.toast", () => ({ value: undefined }));
+	on("ui.status", () => ({ value: undefined }));
+	on("ui.invalidate", () => ({ value: undefined }));
+	on("session.id", () => ({ value: "session-1" }));
+	let calls = 0;
+	on("http.fetch", async (_$, e) => {
+		if (e.url.includes("chat/completions")) {
+			calls++;
+			const user = (JSON.parse(String(e.init?.body)) as { messages: Array<{ content: string }> }).messages[1]?.content ?? "";
+			const placeholder = /__PI_PROMPT_TRANSLATE_PROTECTED_\d+__/.exec(user)?.[0];
+			return { value: reply(placeholder ? EN_PROMPT.replace("src/app.ts", placeholder) : EN_PROMPT) };
+		}
+		return { value: { status: 404, ok: false, headers: {}, text: "{}" } };
+	});
+	const attachments = [{ type: "image" as const, mediaType: "image/png", id: "img-1" }];
+	const submitted = await $.prompt.submit({ text, origin: { kind: "composer" }, wait: false, attachments } as never);
+	for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+	return { submitted, seen, calls: () => calls, attachments };
+}
+
+test("a Czech prompt with an image is translated, the image passes", async ($, on) => {
+	const r = await submitWithImage(on, $, CZ_PROMPT);
+	expect(r.submitted.text).toBe(EN_PROMPT);
+	expect(r.calls()).toBe(1);
+	expect(r.seen).toEqual(r.attachments);
+});
+
+test("an English prompt with an image goes as written, the image passes", async ($, on) => {
+	const r = await submitWithImage(on, $, "Please look at this screenshot and fix the layout.");
+	expect(r.submitted.text).toBe("Please look at this screenshot and fix the layout.");
+	expect(r.calls()).toBe(0);
+	expect(r.seen).toEqual(r.attachments);
 });

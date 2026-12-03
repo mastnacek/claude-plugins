@@ -70,7 +70,7 @@ Settings are saved to `.claude/prompt-translate.json` in the project; add `--glo
 
 - Only the final answer is translated; text between tool calls stays English.
 - The answer appears in English for a second or two before the translation replaces it.
-- Prompts with an attached image are not translated.
+- A prompt with an attached image has its text translated; the image passes unchanged.
 
 ## Development
 

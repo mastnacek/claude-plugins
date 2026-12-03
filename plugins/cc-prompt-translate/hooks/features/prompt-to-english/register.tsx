@@ -1,7 +1,8 @@
 // prompt-to-english — the person's prompt leaves as English; the transcript row
 // draws the original and the English as one frame.
 //
-//   prompt.submit                 Czech (or any) prompt → English, + optional hidden note
+//   prompt.submit                 Czech (or any) prompt → English, + optional hidden note;
+//                                 attachments (images) ride along: the engine keeps them
 //   ui.render UserMessage         the frame: original (-) and English (+), tagged
 //   start                         restores the frames of a resumed session
 //
@@ -39,7 +40,6 @@ export function registerPromptToEnglish(on: On): void {
 		if (!config.enabled || e.command || e.isMeta) return next(e);
 		const kinds: string[] = config.translateSdk ? ["composer", "bridge", "sdk"] : ["composer", "bridge"];
 		if (!kinds.includes(e.origin.kind)) return next(e);
-		if (e.attachments?.some((a) => a.type === "image")) return next(e);
 		const source = e.text;
 		if (!source.trim() || source.trim().startsWith("/")) return next(e);
 
