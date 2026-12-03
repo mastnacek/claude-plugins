@@ -15,6 +15,9 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 - **coder** (Sonnet) writes code and tests. For a bug: the reproduction test first, its red output
   kept, then the fix.
 - **tester** (Haiku) only runs tests, the gate and scenarios. Never brief a tester to write a test.
+- **advisor** (Fable) reads and advises, never edits. Start it only after the user agreed: propose
+  what to review, why, and how large. Cases: a hard-to-change interface, security-critical code, a
+  problem the coder failed twice. Give it the question as a SPAI record and the code, not your answer.
 - **kolega** starts by itself with the first coder or tester and sends `INSIGHT` lines. Judge each one;
   act on it or say why not. Do not log an insight under an unrelated SPAI id.
 - Agents cannot run `claude -p`, write SPAI or use git write commands (hooks enforce it). Do not put
