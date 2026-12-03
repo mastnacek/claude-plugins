@@ -8,7 +8,7 @@ PDF a obrázky nesou originály, které `anon mask` na bajtech nezamaskuje. Řez
 
 - `tool.call` na `Read` souboru `.pdf`: `pdftotext -layout <soubor> -` (volitelně `pages` jako `-f/-l`), text projde `anon mask` a vrátí se jako vlastní `{ result }`; samotný PDF se nikdy nepředá. `pdftotext` chybí nebo selže → `deny`.
 - `Read` obrázku (png, jpg, jpeg, gif, bmp, webp, tif, tiff): dialog „Obrázek nejde zamaskovat. Poslat ho modelu?“; souhlas platí pro soubor do konce sezení. Agent (`CC_ROLE`), běh `-p` a `consent: never` → `deny`.
-- Obrázek ve scratchpadu (`<temp>/claude/`, Linux `<tmp>/claude-<uid>/`) nebo ve složce z `imageAllow` projde bez dialogu (`shared/paths` `isAllowedImage`: celá složka, `..` vyřešeno, na Windows bez ohledu na velikost písmen).
+- Obrázek ve scratchpadu (`<temp>/claude/`, Linux `<tmp>/claude-<uid>/`), ve složce z `CLAUDE_CODE_TMPDIR` nebo ve složce z `imageAllow` projde bez dialogu (`shared/paths` `isAllowedImage`: celá složka, `..` vyřešeno, na Windows bez ohledu na velikost písmen).
 - Složky stavu agentů (`shared/paths`) projdou.
 
 ## Kontrakt

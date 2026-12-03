@@ -53,6 +53,7 @@ export const registerMediaGuard = ((on, options) => {
 				TEMP: await $.env.get("TEMP").catch(() => undefined),
 				TMPDIR: await $.env.get("TMPDIR").catch(() => undefined),
 				TMP: await $.env.get("TMP").catch(() => undefined),
+				CLAUDE_CODE_TMPDIR: await $.env.get("CLAUDE_CODE_TMPDIR").catch(() => undefined),
 				HOME: await $.env.get("HOME").catch(() => undefined),
 				USERPROFILE: await $.env.get("USERPROFILE").catch(() => undefined),
 			};

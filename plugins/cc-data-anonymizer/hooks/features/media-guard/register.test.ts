@@ -96,6 +96,26 @@ test("an image under an imageAllow folder passes; a lookalike and ../ do not", {
 	expect(calls.length).toBe(2);
 });
 
+test("an image under CLAUDE_CODE_TMPDIR passes; a lookalike and ../ do not", async ($, on) => {
+	doubles(on, { role: "coder", env: { CLAUDE_CODE_TMPDIR: "/w/.claude/tmp" } });
+	const calls = inner(on);
+	expect((await $.tool.call({ tool: "Read", file_path: "/w/.claude/tmp/s/a.png" })).deny).toBeUndefined();
+	expect(calls.length).toBe(1);
+	for (const p of ["/w/.claude/tmpx/a.png", "/w/.claude/tmp/../x/a.png"]) {
+		const out = await $.tool.call({ tool: "Read", file_path: p });
+		expect(out.deny ?? out.text).toContain("nebyl povolen");
+	}
+	expect(calls.length).toBe(1);
+});
+
+test("an image: unset CLAUDE_CODE_TMPDIR changes nothing", async ($, on) => {
+	doubles(on, { role: "coder" });
+	const calls = inner(on);
+	const out = await $.tool.call({ tool: "Read", file_path: "/w/.claude/tmp/s/a.png" });
+	expect(out.deny ?? out.text).toContain("nebyl povolen");
+	expect(calls.length).toBe(0);
+});
+
 test("an image: a confirmed dialog lets the Read through", async ($, on) => {
 	doubles(on);
 	const calls = inner(on);
