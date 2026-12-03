@@ -8,9 +8,9 @@ const reply = (stdout: string, exitCode = 0) => ({
 });
 
 // anon double (REAL <-> FAKE) and a pdftotext double that prints "mail REAL" (or is missing).
-const doubles = (on: On, opts: { role?: string; pdftotext?: "ok" | "missing" } = {}) => {
+const doubles = (on: On, opts: { role?: string; pdftotext?: "ok" | "missing"; env?: Record<string, string> } = {}) => {
 	const argvs: string[][] = [];
-	on("env.get", (_$, e) => ({ value: e.name === "CC_ROLE" ? opts.role : undefined }));
+	on("env.get", (_$, e) => ({ value: e.name === "CC_ROLE" ? opts.role : opts.env?.[e.name] }));
 	on("fs.stat", () => ({ value: { kind: "file", size: 1, mtimeMs: 0, isLink: false } }));
 	on("process.run", (_$, e) => {
 		argvs.push([...e.argv]);
@@ -64,6 +64,36 @@ test("an image: denied dialog denies", async ($, on) => {
 	expect(asked).toContain("Obrázek nejde zamaskovat. Poslat ho modelu?");
 	expect(out.deny ?? out.text).toContain("nebyl povolen");
 	expect(calls.length).toBe(0);
+});
+
+test("an image in the scratchpad passes in an agent session", async ($, on) => {
+	doubles(on, { role: "coder", env: { TEMP: "C:\\Users\\x\\AppData\\Local\\Temp" } });
+	const calls = inner(on);
+	const out = await $.tool.call({ tool: "Read", file_path: "C:\\Users\\x\\AppData\\Local\\Temp\\claude\\ab12\\snap.PNG" });
+	expect(out.deny).toBeUndefined();
+	expect(calls.length).toBe(1);
+});
+
+test("an image elsewhere, a ../ escape and a prefix lookalike are still denied", async ($, on) => {
+	doubles(on, { role: "coder", env: { TEMP: "C:\\tmp" } });
+	const calls = inner(on);
+	for (const p of ["C:\\other\\a.png", "C:\\tmp\\claude\\..\\a.png", "C:\\tmp\\claudex\\a.png", "C:\\tmpx\\claude\\a.png"]) {
+		const out = await $.tool.call({ tool: "Read", file_path: p });
+		expect(out.deny ?? out.text).toContain("nebyl povolen");
+	}
+	expect(calls.length).toBe(0);
+});
+
+test("an image under an imageAllow folder passes; a lookalike and ../ do not", { options: { imageAllow: "$TMPDIR/shots, /data/s" } }, async ($, on) => {
+	doubles(on, { role: "coder", env: { TMPDIR: "/var/t" } });
+	const calls = inner(on);
+	for (const p of ["/data/s/a.png", "/var/t/shots/b.png"]) expect((await $.tool.call({ tool: "Read", file_path: p })).deny).toBeUndefined();
+	expect(calls.length).toBe(2);
+	for (const p of ["/data/sx/a.png", "/data/s/../x/a.png"]) {
+		const out = await $.tool.call({ tool: "Read", file_path: p });
+		expect(out.deny ?? out.text).toContain("nebyl povolen");
+	}
+	expect(calls.length).toBe(2);
 });
 
 test("an image: a confirmed dialog lets the Read through", async ($, on) => {

@@ -1,6 +1,6 @@
 {
   "name": "cc-data-anonymizer",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Maskuje citlivá data (jména Notes, e-maily, hesla, tokeny) v promptech, @ souborech a výsledcích nástrojů přes CLI anon",
   "author": {
     "name": "mastnacek"
@@ -43,6 +43,12 @@
       "title": "Secret kinds",
       "description": "Comma-separated kinds of masked value that shellSecrets guards.",
       "default": "password,secret,card,iban,national-id"
+    },
+    "imageAllow": {
+      "type": "string",
+      "title": "Images without consent",
+      "description": "Comma-separated absolute folders (%TEMP%, $TMPDIR and ~ expanded) whose images pass Read without the consent dialog. The Claude scratchpad (<temp>/claude/) is always allowed.",
+      "default": ""
     },
     "unmaskReply": {
       "type": "boolean",
