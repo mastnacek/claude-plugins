@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-11-22 23:28:47",
-  "lastId": "SPAI-030",
+  "lastUpdated": "2026-12-03 12:44:25",
+  "lastId": "SPAI-037",
   "records": [
     {
       "id": "SPAI-002",
@@ -455,6 +455,113 @@
       "project": "claude",
       "projectPath": "D:/01_programovani/claude",
       "file": "2026-11-22-SPAI-030-guard-false-positives-agent-no-spawn-only-on-a.md"
+    },
+    {
+      "id": "SPAI-031",
+      "title": "Later: move 8 repos with their own orchestration copies to the canonical agent.sh without losing their specifics",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-11-23 06:18:07",
+      "tags": [],
+      "project": "claude",
+      "projectPath": "D:/01_programovani/claude",
+      "file": "2026-11-23-SPAI-031-later-move-8-repos-with-their-own-orchestration.md"
+    },
+    {
+      "id": "SPAI-032",
+      "title": "Package the herdr orchestration as one installable plugin",
+      "type": "Idea",
+      "status": "idea",
+      "symbol": "?",
+      "timestamp": "2026-12-02 10:59:42",
+      "tags": [
+        "orchestration",
+        "plugin"
+      ],
+      "project": "claude",
+      "projectPath": "D:/01_programovani/claude",
+      "file": "2026-12-02-SPAI-032-package-the-herdr-orchestration-as-one-installable.md"
+    },
+    {
+      "id": "SPAI-033",
+      "title": "agent-no-spawn.sh splits a command on ; inside quotes and blocks harmless text as an agent start",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-02 16:35:35",
+      "tags": [
+        "hooks",
+        "bug"
+      ],
+      "project": "claude",
+      "projectPath": "D:/01_programovani/claude",
+      "file": "2026-12-02-SPAI-033-agent-no-spawnsh-splits-a-command-on-inside-quotes.md"
+    },
+    {
+      "id": "SPAI-034",
+      "title": "cc-prompt-translate: optional translation of SDK prompts (origin sdk), so Velín sessions (claude -p stream-json) get translated",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-03 09:55:08",
+      "tags": [
+        "cc-prompt-translate",
+        "velin",
+        "agent",
+        "coder"
+      ],
+      "project": "claude",
+      "projectPath": "D:/01_programovani/claude",
+      "file": "2026-12-03-SPAI-034-cc-prompt-translate-optional-translation-of-sdk.md"
+    },
+    {
+      "id": "SPAI-035",
+      "title": "cc-data-anonymizer: images under allowed folders (default the Claude scratchpad, plus option imageAllow) pass Read without the consent dialog, so agents can view their own smoke snapshots",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-03 10:36:58",
+      "tags": [
+        "cc-data-anonymizer",
+        "agent",
+        "coder"
+      ],
+      "project": "claude",
+      "projectPath": "D:/01_programovani/claude",
+      "file": "2026-12-03-SPAI-035-cc-data-anonymizer-images-under-allowed-folders.md"
+    },
+    {
+      "id": "SPAI-036",
+      "title": "cc-prompt-translate: translate the text of prompts that carry images (images pass unchanged)",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-03 12:25:55",
+      "tags": [
+        "cc-prompt-translate",
+        "agent",
+        "coder"
+      ],
+      "project": "claude",
+      "projectPath": "D:/01_programovani/claude",
+      "file": "2026-12-03-SPAI-036-cc-prompt-translate-translate-the-text-of-prompts.md"
+    },
+    {
+      "id": "SPAI-037",
+      "title": "cc-data-anonymizer: images under CLAUDE_CODE_TMPDIR pass like the default scratchpad",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-03 12:41:53",
+      "tags": [
+        "cc-data-anonymizer",
+        "agent",
+        "coder"
+      ],
+      "project": "claude",
+      "projectPath": "D:/01_programovani/claude",
+      "file": "2026-12-03-SPAI-037-cc-data-anonymizer-images-under-claude-code-tmpdir.md"
     }
   ]
 }
