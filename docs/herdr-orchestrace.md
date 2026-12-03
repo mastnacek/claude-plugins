@@ -129,6 +129,8 @@ Každé zadání agentovi je **záznam SPAI** v backlogu hlavního repa (ne work
 
 ## Zadání testerovi
 
+**Tester testy jen spouští, nikdy je nepíše.** Testy, i reprodukční test chyby (nejdřív
+červený, pak oprava), píše programátor nebo orchestrátor; tester je spustí před opravou a po ní.
 Scénář = kroky jako od uživatele a očekávaný výsledek každého; tester odpoví tabulkou
 krok → výsledek → OK/chyba. Testuje nad **kopií** dat ve scratchpadu, nikdy nad skutečnými.
 Příkazy pluginu (`/…`) a dialogy v jeho okně obsluhuješ ty; rozhraní čteš z panelu.
