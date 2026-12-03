@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0
+
+- Obrázky ve scratchpadu Claude Code (`<temp>/claude/`, na Linuxu `<tmp>/claude-<uid>/`) a ve složkách z nové volby `imageAllow` projdou `Read` bez dialogu souhlasu (agenti tak vidí vlastní smoke snímky). Porovnává se celá složka, `..` se vyřeší; jinde zůstává dialog / zamítnutí jako dřív. PDF beze změny.
+
 ## 0.9.1
 
 - `ANON_MASK_AGENT_STATE=1` v prostředí sezení: `Read` přepisů (`~/.claude/projects/**`) a dalších složek stavu agentů se maskuje jako každý jiný soubor. Bez proměnné beze změny (projdou nezamaskované). Zapíná ho pozorovatel (kolega), který čte přepisy cizích sezení.

@@ -2,7 +2,7 @@ import type { Register } from "claude-code";
 import { AnonError, convert, noteSink, styleOf } from "../../shared/anon";
 import { isAsking, policyOf } from "../../shared/consent";
 import { recordToolNote } from "../../shared/notes";
-import { isAgentState, isImage, isPdf } from "../../shared/paths";
+import { isAgentState, isAllowedImage, isImage, isPdf } from "../../shared/paths";
 
 export const NO_PDFTOTEXT =
 	"PDF nejde zamaskovat: pdftotext není v PATH (nainstaluj poppler). Dokument se modelu nepředává.";
@@ -49,6 +49,14 @@ export const registerMediaGuard = ((on, options) => {
 		if (isImage(path)) {
 			const key = path.replace(/\\/g, "/").toLowerCase();
 			if (allowedImages.has(key)) return next(e);
+			const env = {
+				TEMP: await $.env.get("TEMP").catch(() => undefined),
+				TMPDIR: await $.env.get("TMPDIR").catch(() => undefined),
+				TMP: await $.env.get("TMP").catch(() => undefined),
+				HOME: await $.env.get("HOME").catch(() => undefined),
+				USERPROFILE: await $.env.get("USERPROFILE").catch(() => undefined),
+			};
+			if (isAllowedImage(path, typeof options.imageAllow === "string" ? options.imageAllow : "", env)) return next(e);
 			if (await isAsking($, policy)) {
 				const answer = await $.ui.ask(IMAGE_QUESTION, [ALLOW, DENY]).catch(() => DENY);
 				if (answer === ALLOW) {
