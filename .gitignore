@@ -3,3 +3,7 @@
 __pycache__/
 *.pyc
 .claude/prompt-translate.json
+
+# build output and UMA drafts
+docs/kolega-robot/pixelbot/target/
+.uma/.staging/

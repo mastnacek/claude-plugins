@@ -1,0 +1,10 @@
+[package]
+name = "pixelbot"
+version = "0.1.0"
+edition = "2021"
+description = "Original pixel-art robot (128 x 128 px) that lives by the agent's state; sixel output and PNG frames"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
