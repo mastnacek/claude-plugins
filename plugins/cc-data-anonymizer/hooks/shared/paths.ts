@@ -42,13 +42,15 @@ export function isUnder(path: string, folders: readonly string[]): boolean {
 
 /**
  * True when an image may pass without consent: inside the Claude Code scratchpad
- * (`<tmp>/claude/`, on Linux `<tmp>/claude-<uid>/`; tmp = TEMP/TMPDIR/TMP, `/tmp`) or an `imageAllow` folder
+ * (`<tmp>/claude/`, on Linux `<tmp>/claude-<uid>/`; tmp = TEMP/TMPDIR/TMP, `/tmp`), the folder named by
+ * CLAUDE_CODE_TMPDIR, or an `imageAllow` folder
  * (comma-separated; `%VAR%`, `$VAR`, `${VAR}` and `~` expanded from `env`).
  */
 export function isAllowedImage(path: string, imageAllow: string, env: Readonly<Record<string, string | undefined>>): boolean {
 	const roots = [env.TEMP, env.TMPDIR, env.TMP, "/tmp"].filter((t): t is string => !!t).map(normalizePath);
 	const p = normalizePath(path);
 	if (roots.some((t) => p.startsWith(`${t}/claude/`) || new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/claude-[^/]+/`).test(p))) return true;
+	if (env.CLAUDE_CODE_TMPDIR && isUnder(path, [env.CLAUDE_CODE_TMPDIR])) return true;
 	const home = env.HOME ?? env.USERPROFILE;
 	const expand = (s: string) =>
 		s.replace(/%(\w+)%|\$\{?(\w+)\}?/g, (m, a, b) => env[a ?? b] ?? m).replace(/^~(?=[/\\]|$)/, home ?? "~");

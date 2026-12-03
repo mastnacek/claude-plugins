@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+
+- Obrázky ve složce z proměnné `CLAUDE_CODE_TMPDIR` (tam Claude Code ukládá scratchpad) projdou `Read` bez dialogu jako `<temp>/claude/`. Celá složka, `..` se vyřeší; bez proměnné beze změny.
+
 ## 0.10.0
 
 - Obrázky ve scratchpadu Claude Code (`<temp>/claude/`, na Linuxu `<tmp>/claude-<uid>/`) a ve složkách z nové volby `imageAllow` projdou `Read` bez dialogu souhlasu (agenti tak vidí vlastní smoke snímky). Porovnává se celá složka, `..` se vyřeší; jinde zůstává dialog / zamítnutí jako dřív. PDF beze změny.
