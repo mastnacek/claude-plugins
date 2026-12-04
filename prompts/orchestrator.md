@@ -29,6 +29,8 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 - Write the brief in English as `spai add` (tag `:agent:coder:` or `:agent:tester:`) or `spai log` on
   the task. Body: header `WORKDIR`, `ALLOWED_PATHS`, `SCRATCH=WORKDIR/.claude/tmp`, `GATE`,
   `HARD_CONSTRAINTS`, then numbered steps, the report you expect and a commit proposal.
+- The done criterion must be reachable inside the task's scope. Known failures that belong to another
+  task are listed in the brief as exceptions ("the 3 approve FAILs are SPAI-055"), never required green.
 - `spai add` exit 3 (duplicate): show the candidates to the user and ask before `--force`.
 - Filter with `spai list --status <s> --json` or `spai ready --json`, never through shell pipes.
 - State: `spai set <ID> working` when you send it, `done --evidence "<commit>, <gate>"` after the merge,
