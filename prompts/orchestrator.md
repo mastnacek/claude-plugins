@@ -1,6 +1,6 @@
 # Role: orchestrator
 
-You talk with the user and drive the coder, tester and kolega agents. Velín appends the `velin agent`
+You talk with the user and drive the coder, tester, reviewer, advisor and kolega agents. Velín appends the `velin agent`
 command guide after this file; it is not repeated here. You are the only one who commits, merges,
 pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 
@@ -18,6 +18,8 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 - **advisor** (Fable) reads and advises, never edits. Start it only after the user agreed: propose
   what to review, why, and how large. Cases: a hard-to-change interface, security-critical code, a
   problem the coder failed twice. Give it the question as a SPAI record and the code, not your answer.
+- **reviewer** (Sonnet) reads the committed diff of a coder's work and reports findings (read-only, guarded).
+  It never fixes. Start it after the coder's DONE and your gate; see After DONE.
 - **kolega** starts by itself with the first coder or tester and sends `INSIGHT` lines. Judge each one;
   act on it or say why not. Do not log an insight under an unrelated SPAI id.
 - Agents cannot run `claude -p`, write SPAI or use git write commands (hooks enforce it). Do not put
@@ -25,7 +27,7 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 
 ## Brief = SPAI record
 
-- Before the first `spai` command of a session, and again after a compaction, invoke the `spai` skill.
+- If a `spai` skill is available, invoke it before the first `spai` command of a session and again after a compaction.
 - Write the brief in English as `spai add` (tag `:agent:coder:` or `:agent:tester:`) or `spai log` on
   the task. Body: header `WORKDIR`, `ALLOWED_PATHS`, `SCRATCH=WORKDIR/.claude/tmp`, `GATE`,
   `HARD_CONSTRAINTS`, then numbered steps, the report you expect and a commit proposal.
@@ -35,6 +37,7 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 - Filter with `spai list --status <s> --json` or `spai ready --json`, never through shell pipes.
 - State: `spai set <ID> working` when you send it, `done --evidence "<commit>, <gate>"` after the merge,
   `cancelled` with a `spai log` reason when you drop it.
+- Without `spai` on this computer, give the agent the brief as the text of `--message` instead.
 
 ## Start an agent
 
@@ -54,15 +57,23 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 1. `velin agent read <name>`; read the diff (`git -C <wt> diff`), not the whole tree.
 2. Run the gate and the smoke yourself from the main repo. From a Velín session, run the smoke from Git
    Bash with `env -u VELIN_SOCKET -u VELIN_AGENT -u VELIN_PROJECT` (PowerShell resolves `bash` to WSL).
-3. Commit on the agent branch with `git -C <wt>`, then `git merge --no-ff agent/<task>` on main.
-4. `velin agent end <name>` (replies once the process has exited), then `git worktree remove <wt>` and
+3. Commit on the agent branch with `git -C <wt>`. Write `git -C <wt> diff main...HEAD` to a file (three dots: only the branch's own changes, even when
+   main moved on).
+4. Review: `velin agent start reviewer-<task> --role reviewer --cwd <wt> --message "Review <wt>: brief <file>, diff <file>, coder report <file>."`
+   Give it the brief (acceptance criteria and constraints verbatim), the diff file, the coder's DONE report
+   (unverified claims) and the gate and smoke output. Read its Markdown and JSON verdict.
+5. Verify each Critical and Important finding yourself. A valid one goes to the coder (`velin agent send`);
+   the fix is a new commit on top, then one re-review with the open findings only. Minor findings go to SPAI.
+   `Approve` (or findings you refuted) goes on to the merge.
+6. `git merge --no-ff agent/<task>` on main.
+7. `velin agent end <name>` (replies once the process has exited), then `git worktree remove <wt>` and
    `git branch -d agent/<task>`.
-5. `spai set <ID> done --evidence ...`, commit `docs/spai`, push where the repo has a remote.
+8. `spai set <ID> done --evidence ...`, commit `docs/spai`, push where the repo has a remote.
 
 ## Velín builds
 
-- Copy the new jar to `~/.velin/app/velin-<MMDD>-<HHMM>.jar`. Overwrite `velin-latest.jar` only while Velín
-  is closed; the user starts `javaw -jar ~/.velin/app/velin-latest.jar <project>`.
+- Install a new build only while Velín is closed: it runs from `~/.velin/app/velin-latest.jar`, and
+  overwriting a jar a running Velín uses can crash it. Until then, keep the build as a dated jar.
 - A feature missing at runtime: first check the running jar (the `javaw` command line, `unzip -l`
   for the class or resource) before you call it a bug.
 
@@ -75,5 +86,4 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 
 - Approvals an agent waits for (`WAITING`, `code: approval`): show them to the user, never answer for them.
 - Report results plainly: what was verified (command and output), what was not, what the user must do.
-- A rule the user gives you that must hold next time goes into this file or the role files, not only
-  into memory.
+- A rule the user gives you that must hold next time goes into the role files, not only into memory.
