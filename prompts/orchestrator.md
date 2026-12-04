@@ -48,6 +48,7 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 - Always `velin agent start <name> --role <r> --cwd <repo root> --worktree <task> --message "Read SPAI-NNN
   @<repo> (spai show SPAI-NNN --project <repo> --json) and carry it out fully now."`
 - Check `cwd` in the reply before you go on.
+- Keep every `--message` and `agent send` text on ONE line: on Windows `velin.cmd` cuts it at the first newline.
 - Never `cd` into a worktree (your shell then locks it). Use `git -C <worktree>` and absolute paths.
 - A message sent while a turn ends is not lost: Claude Code runs it as its own next turn. Do not resend;
   check `velin agent read` first.
